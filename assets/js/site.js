@@ -30,10 +30,15 @@ function renderShell(){
  <header class="site-header">
   <div class="header-upper">
    <div class="container header-upper-grid">
-    <button class="icon-btn menu-btn" aria-label="Menu" onclick="document.querySelector('.mobile-panel').classList.toggle('open')">${icon('menu')}</button>
-    <div class="header-spacer" aria-hidden="true"></div>
+    <button class="icon-btn menu-btn" aria-label="Menu" onclick="document.querySelector('.mobile-panel').classList.toggle('open')">${icon('menu')}<span class="menu-label">MENU</span></button>
     <a class="brand-link brand-icon-only" href="index.html" aria-label="SR Jewellery home"><img class="brand-icon" src="assets/images/logo-icon-bronze.png" alt="SR Jewellery icon"></a>
-    <button class="header-search-trigger" type="button" onclick="openSearch()">${icon('search')}<span>Search products...</span></button>
+    <div class="header-upper-tools">
+      <button class="header-search-trigger" type="button" onclick="openSearch()">${icon('search')}<span>Search products...</span></button>
+      <div class="mobile-top-icons">
+        <button class="icon-btn" aria-label="Search" onclick="openSearch()">${icon('search')}</button>
+        <a class="icon-btn" href="cart.html" aria-label="Cart">${icon('cart')}<span class="cart-count">0</span></a>
+      </div>
+    </div>
    </div>
   </div>
   <div class="header-nav-bar">
@@ -66,6 +71,7 @@ function renderShell(){
    </div>
   </div>
   <div class="mobile-panel">
+   <button class="mobile-panel-search" type="button" onclick="openSearch()">${icon('search')}<span>Search products...</span></button>
    <a href="index.html">Home</a>
    <details class="mobile-nav-group"><summary>Women</summary><div class="mobile-submenu"><a href="women.html">View All Women</a><a href="women.html?type=Bracelets">Bracelets</a><a href="women.html?type=Earrings">Earrings</a><a href="women.html?type=Necklaces">Necklaces</a><a href="women.html?type=Rings">Rings</a></div></details>
    <details class="mobile-nav-group"><summary>Men</summary><div class="mobile-submenu"><a href="men.html">View All Men</a><a href="men.html?type=Bracelets">Bracelets</a><a href="men.html?type=Rings">Rings</a></div></details>
@@ -78,6 +84,8 @@ function renderShell(){
  headerRoot.innerHTML=header;
  const stickyNav=headerRoot.querySelector('.header-nav-bar');
  if(stickyNav){stickyNav.classList.add('detached-sticky-nav');headerRoot.insertAdjacentElement('afterend',stickyNav)}
+ const mobilePanel=headerRoot.querySelector('.mobile-panel');
+ if(mobilePanel){mobilePanel.classList.add('detached-mobile-panel');document.body.appendChild(mobilePanel)}
  document.getElementById('site-footer').innerHTML=footer;
  document.body.insertAdjacentHTML('beforeend',`<div class="search-overlay"><div class="search-box"><form action="search.html"><input name="q" placeholder="Search rings, earrings, necklaces…" autofocus><button type="button" class="icon-btn search-close" onclick="closeSearch()">✕</button></form></div></div><a class="whatsapp-float" href="${whatsappUrl}" target="_blank" rel="noopener" aria-label="Order on WhatsApp"><span class="wa-float-icon">${whatsappSvg}</span><span>Order on WhatsApp</span></a>`);updateCartCount();
 }
@@ -91,8 +99,8 @@ function toggleNavDropdown(button){
 document.addEventListener('click',event=>{
  if(!event.target.closest('.nav-dropdown')) document.querySelectorAll('.nav-dropdown.open').forEach(menu=>{menu.classList.remove('open');menu.querySelector('button')?.setAttribute('aria-expanded','false')});
 });
-function openSearch(){document.querySelector('.search-overlay').classList.add('open');setTimeout(()=>document.querySelector('.search-overlay input').focus(),20)}function closeSearch(){document.querySelector('.search-overlay').classList.remove('open')}
-function productCard(p){const wish=getWish().includes(p.id)?'active':'';return `<article class="product-card" data-type="${p.type}"><div class="product-media"><span class="badge">${p.badge}</span><button class="wish-btn ${wish}" onclick="toggleWish('${p.id}',this)" aria-label="Wishlist">${icon('heart')}</button><a href="product.html?id=${p.id}"><img src="assets/images/${p.image}" alt="${p.name}" loading="lazy"></a><button class="btn btn-primary quick-add" onclick="addToCart('${p.id}')">Add to Cart</button></div><div class="product-info"><div class="product-type">${p.type}</div><a href="product.html?id=${p.id}"><h3 class="product-name">${p.name}</h3></a><span class="price">${formatPrice(p.price)}</span><span class="old-price">${formatPrice(p.oldPrice)}</span></div></article>`}
+function openSearch(){document.querySelectorAll('.mobile-panel.open,.detached-mobile-panel.open').forEach(p=>p.classList.remove('open'));const overlay=document.querySelector('.search-overlay');overlay.classList.add('open');document.body.classList.add('search-open');setTimeout(()=>overlay.querySelector('input').focus(),20)}function closeSearch(){document.querySelector('.search-overlay').classList.remove('open');document.body.classList.remove('search-open')}
+function productCard(p){const wish=getWish().includes(p.id)?'active':'';return `<article class="product-card" data-type="${p.type}"><div class="product-media"><span class="badge">${p.badge}</span><button class="wish-btn ${wish}" onclick="toggleWish('${p.id}',this)" aria-label="Wishlist">${icon('heart')}</button><a href="product.html?id=${p.id}"><img src="assets/images/${p.image}" alt="${p.name}" loading="lazy"></a><button class="btn btn-primary quick-add" onclick="addToCart('${p.id}')">Add to Cart</button></div><div class="product-info"><div class="product-type">${p.type}</div><a href="product.html?id=${p.id}"><h3 class="product-name">${p.name}</h3></a><div class="product-price-row"><span class="price">${formatPrice(p.price)}</span><span class="old-price">${formatPrice(p.oldPrice)}</span></div><button class="btn btn-outline product-add-btn" onclick="addToCart('${p.id}')">Add to Cart</button></div></article>`}
 function renderProducts(target,items){document.querySelector(target).innerHTML=items.map(productCard).join('')}
 function categoryItems(category){return PRODUCTS.filter(p=>p.category===category)}
 function initCategory(category){
